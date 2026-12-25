@@ -1,0 +1,42 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Clinical Trial Intelligence</title>
+<style>
+body{margin:auto;max-width:1080px;padding:4vw;background:#f4f6f3;color:#102f40;font:16px/1.55 system-ui}
+header,section{border-top:3px solid #147869;padding:20px 0}h1{font-size:clamp(32px,5vw,56px);letter-spacing:-.05em;line-height:1.05;margin:16px 0}
+strong,small{color:#116f63;font-weight:700;letter-spacing:.08em}select{padding:8px;background:white;color:inherit;font:inherit;border:1px solid #acc4be;border-radius:6px;margin:4px}
+aside{display:flex;flex-wrap:wrap;gap:24px;background:#103547;color:white;padding:24px;border-radius:12px;margin:20px 0}aside div{flex:1;min-width:140px}b{display:block;font-size:30px;color:#93e8ce}
+section{overflow:auto}table{width:100%;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{padding:10px;border-bottom:1px solid #cfdeda}th:first-child,td:first-child{text-align:left}
+i{display:inline-block;width:120px;height:9px;background:#d8e4e0;margin-right:12px}em{display:block;background:#108779;height:100%}p{max-width:82ch}
+</style>
+<header><small>YOJAK CHOUBISA &nbsp; / &nbsp; REGISTRY STUDY &nbsp; 01</small>
+<h1>Clinical Trial Intelligence</h1>How often did completed Phase 2 trials post results within 365 days of primary completion?</header>
+<label>Completion year <select id=year><option value="">All years</option><option>2021</option><option>2022</option><option>2023</option></select></label>
+<label>Lead sponsor <select id=group><option value="">All classes</option></select></label>
+<aside id=cards aria-live=polite></aside>
+<section><strong>FIRST PUBLIC POSTING &nbsp; / &nbsp; DAYS 0-365</strong>
+<p id=note></p><table><thead><tr><th>Class<th>Within / eligible<th>Share · 0-100%<th>Unposted<th>Pairs<th>To submit (d)<th>To post (d)</thead><tbody id=bodyrows></tbody></table></section>
+<p>Both medians use the same ordered pairs only. The first interval starts at primary completion. The second starts at first submission and ends at first posting. Small groups can swing sharply.</p>
+<p>Unposted studies are right-censored at the registry snapshot. All have reached day 365. Negative posting intervals are excluded from the rate. Registry posting indicates neither journal publication nor legal compliance.</p>
+<small id=source></small><p>Derived from <a href="https://clinicaltrials.gov/">ClinicalTrials.gov</a>, U.S. National Library of Medicine. Retrieved 25 Dec 2026. Records change. See <a href="https://clinicaltrials.gov/about-site/terms-conditions">terms of use</a>. No endorsement implied.</p>
+<script>
+const data=__DATA__.map(([sponsor,completed,cutoff,timely,censored,paired,to_submit,to_post])=>({sponsor,completed,cutoff,timely,censored,paired,to_submit,to_post})), el=id=>document.getElementById(id);
+const classes=[...new Set(data.map(x=>x.sponsor))].sort();
+classes.forEach(c=>el('group').add(new Option(c,c)));
+function median(a){
+ a.sort((x,y)=>x-y);let n=a.length;
+ return n?(a[Math.floor((n-1)/2)]+a[Math.floor(n/2)])/2:'—'
+}
+function stats(a){
+ let n=a.filter(x=>x.timely!==null).length,k=a.filter(x=>x.timely).length,p=a.filter(x=>x.paired);
+ return {n,k,pct:n?(100*k/n).toFixed(2)+'%':'—',u:a.filter(x=>x.censored).length,m:p.length,s:median(p.map(x=>x.to_submit)),b:median(p.map(x=>x.to_post))}
+}
+function draw(){
+ let g=el('group').value,a=data.filter(x=>x.completed.startsWith(el('year').value)&&(!g||x.sponsor===g)),t=stats(a);
+ el('cards').innerHTML=[[t.pct,'Within 365 days'],[t.k+' / '+t.n,'Posted in window'],[t.u,'Unposted'],[t.s+' / '+t.b,'Median days by stage']].map(([v,l])=>'<div><b>'+v+'</b>'+l+'</div>').join('');
+ el('note').textContent=a.length+' studies · '+(a.length-t.n)+' excluded from rate · '+t.m+' ordered pairs for medians';
+ el('bodyrows').innerHTML=classes.map(c=>[c,a.filter(x=>x.sponsor===c)]).filter(x=>x[1].length).sort((x,y)=>y[1].length-x[1].length).map(([c,r])=>{
+ let z=stats(r);return '<tr><td>'+c+'<td>'+z.k+' / '+z.n+'<td><i><em style="width:'+(z.n?z.pct:'0%')+'"></em></i>'+z.pct+'<td>'+z.u+'<td>'+z.m+'<td>'+z.s+'<td>'+z.b+'</tr>'
+ }).join('')
+}
+el('source').textContent='ClinicalTrials.gov API v2   /   '+data[0].cutoff;
+el('year').onchange=el('group').onchange=draw;draw()
+</script></html>
