@@ -1,7 +1,7 @@
 # Clinical Trial Intelligence
 **Yojak Choubisa · Python / SQLite / Jupyter / JavaScript**
 
-[Download the interactive dashboard](https://github.com/yojakdev/clinical-trial-intelligence/raw/refs/heads/main/dashboard.html) · [Notebook](study.ipynb) · [Results](summary.csv)
+[Open the live dashboard](https://yojakdev.github.io/clinical-trial-intelligence/dashboard.html) · [Download the interactive dashboard](https://github.com/yojakdev/clinical-trial-intelligence/raw/refs/heads/main/dashboard.html) · [Notebook](study.ipynb) · [Results](summary.csv)
 
 How often did results appear on ClinicalTrials.gov within 365 elapsed days of primary completion, by lead sponsor class?
 
